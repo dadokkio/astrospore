@@ -23,34 +23,50 @@ class MenuScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: SpaceBackground(
-        child: Center(
-          child: SingleChildScrollView(
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              const SizedBox(height: 120, width: 260, child: _TitleArt()),
-              const Text('ASTROSPORE',
+        child: LayoutBuilder(builder: (context, c) {
+          final title = Column(mainAxisSize: MainAxisSize.min, children: [
+            const SizedBox(height: 120, width: 260, child: _TitleArt()),
+            const FittedBox(
+              child: Text('ASTROSPORE',
                   style: TextStyle(
                       color: Colors.white,
                       fontSize: 40,
                       fontWeight: FontWeight.w900,
                       letterSpacing: 4,
                       shadows: [Shadow(blurRadius: 16, color: Color(0xFF3FB6FF))])),
-              const Text('Inclina. Spara. Sopravvivi.',
-                  style: TextStyle(color: Colors.white60, fontSize: 15)),
-              const SizedBox(height: 24),
-              MenuButton('Campagna', Icons.rocket_launch, () => _go(context, const LevelsScreen())),
-              MenuButton('Sopravvivenza', Icons.all_inclusive, () => _go(context, const SurvivalScreen()),
-                  color: const Color(0xFFFF6BD5)),
-              MenuButton('Medaglie', Icons.military_tech, () => _go(context, const MedalsScreen()),
-                  color: const Color(0xFFFFD84D)),
-              MenuButton('Classifica', Icons.leaderboard, () => _go(context, const LeaderboardScreen()),
-                  color: const Color(0xFF5BE35B)),
-              MenuButton('Impostazioni', Icons.tune, () => _go(context, const SettingsScreen()),
-                  color: Colors.white54),
-              MenuButton('Come si gioca', Icons.help_outline, () => _go(context, const HelpScreen()),
-                  color: Colors.white54),
-            ]),
-          ),
-        ),
+            ),
+            const Text('Inclina. Spara. Sopravvivi.',
+                style: TextStyle(color: Colors.white60, fontSize: 15)),
+          ]);
+          final buttons = Column(mainAxisSize: MainAxisSize.min, children: [
+            MenuButton('Campagna', Icons.rocket_launch, () => _go(context, const LevelsScreen())),
+            MenuButton('Sopravvivenza', Icons.all_inclusive, () => _go(context, const SurvivalScreen()),
+                color: const Color(0xFFFF6BD5)),
+            MenuButton('Medaglie', Icons.military_tech, () => _go(context, const MedalsScreen()),
+                color: const Color(0xFFFFD84D)),
+            MenuButton('Classifica', Icons.leaderboard, () => _go(context, const LeaderboardScreen()),
+                color: const Color(0xFF5BE35B)),
+            MenuButton('Impostazioni', Icons.tune, () => _go(context, const SettingsScreen()),
+                color: Colors.white54),
+            MenuButton('Come si gioca', Icons.help_outline, () => _go(context, const HelpScreen()),
+                color: Colors.white54),
+          ]);
+          if (c.maxWidth > c.maxHeight) {
+            return Row(children: [
+              Expanded(child: Center(child: title)),
+              Expanded(child: Center(child: SingleChildScrollView(child: buttons))),
+            ]);
+          }
+          return Center(
+            child: SingleChildScrollView(
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                title,
+                const SizedBox(height: 24),
+                buttons,
+              ]),
+            ),
+          );
+        }),
       ),
     );
   }

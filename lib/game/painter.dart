@@ -34,7 +34,7 @@ void paintSky(Canvas c, WorldDef w, double t, {Size size = const Size(kW, kH)}) 
   }
   // distant planet
   final pc = Offset(size.width * 0.78, size.height * 0.2);
-  final pr = size.width * 0.16;
+  final pr = size.shortestSide * 0.16;
   c.drawCircle(
     pc,
     pr,

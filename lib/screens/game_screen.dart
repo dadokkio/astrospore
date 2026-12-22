@@ -92,7 +92,7 @@ class _GameScreenState extends State<GameScreen> with SingleTickerProviderStateM
   double get _worldWidth {
     final size = MediaQuery.sizeOf(context);
     if (size.height <= 0) return kW;
-    return (kH * size.width / size.height).clamp(kW, 1000.0);
+    return (kH * size.width / size.height).clamp(kW, 1400.0);
   }
 
   void _newSession() {
