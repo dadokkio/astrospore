@@ -4,12 +4,13 @@ import 'package:flutter/services.dart';
 import 'screens/menu_screen.dart';
 import 'services/leaderboard.dart';
 import 'services/storage.dart';
+import 'services/tilt.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
   await Store.init();
+  await applyOrientation();
   await Leaderboard.init();
   runApp(const AstrosporeApp());
 }

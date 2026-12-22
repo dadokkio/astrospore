@@ -117,6 +117,9 @@ class GameSession {
   final Difficulty difficulty;
   final Random rng;
 
+  /// World width: 360 in portrait, wider in landscape. Height is always [kH].
+  final double w;
+
   void Function()? onHurt;
   void Function()? onHit;
 
@@ -128,7 +131,7 @@ class GameSession {
   static const int maxAmmo = 5;
 
   // player
-  double px = kW / 2, pvx = 0;
+  double px = 0, pvx = 0;
   int facing = 1;
   double walkPhase = 0;
   static const double pw = 26, ph = 42;
@@ -177,21 +180,26 @@ class GameSession {
     required this.mode,
     required this.difficulty,
     int? seed,
+    this.w = kW,
   }) : rng = Random(seed) {
+    px = w / 2;
     maxHp = kDifficultyHp[difficulty]!;
     hp = maxHp;
     switch (world.hazard) {
       case Hazard.heat:
-        heatZones.addAll([(30.0, 110.0), (250.0, 330.0)]);
+        heatZones.addAll([(w * 0.083, w * 0.305), (w * 0.694, w * 0.916)]);
       case Hazard.gaps:
-        gaps.addAll([(78.0, 118.0), (242.0, 282.0)]);
+        gaps.addAll([
+          for (final c in [0.272, 0.722]) (w * c - 20, w * c + 20),
+          if (w > 600) (w * 0.5 + 90, w * 0.5 + 130),
+        ]);
       case Hazard.dark:
-        beacons.addAll([Beacon(22), Beacon(kW - 22)]);
+        beacons.addAll([Beacon(22), Beacon(w - 22)]);
       case Hazard.fog:
         clouds.addAll([
-          Cloud(0, 100, 250, 95, 0.35),
-          Cloud(2, 260, 380, 110, 0.27),
-          Cloud(4, 180, 150, 80, 0.42),
+          Cloud(0, w * 0.28, 250, 95, 0.35),
+          Cloud(2, w * 0.72, 380, 110, 0.27),
+          Cloud(4, w * 0.5, 150, 80, 0.42),
         ]);
       default:
         break;
@@ -298,7 +306,7 @@ class GameSession {
 
   void _spawnSpore(int size, double fx, SporeKind kind) {
     final r = kSporeRadius[size];
-    final x = r + fx * (kW - 2 * r);
+    final x = r + fx * (w - 2 * r);
     final s = Spore(x, kCeil + 30 + r, fx < 0.5 ? 70 : -70, 0, size, kind,
         rng.nextDouble());
     spores.add(s);
@@ -307,7 +315,7 @@ class GameSession {
 
   // ---------------------------------------------------------------- player
   void _updatePlayer(double dt, double input) {
-    var target = input.clamp(-1.0, 1.0) * 230;
+    var target = input.clamp(-1.0, 1.0) * 230 * (0.6 + 0.4 * w / kW);
     if (invertT > 0) target = -target;
     if (frozen) {
       target = 0;
@@ -322,8 +330,8 @@ class GameSession {
       px = pw / 2;
       if (hazard == Hazard.ice) pvx = -pvx * 0.3;
     }
-    if (px > kW - pw / 2) {
-      px = kW - pw / 2;
+    if (px > w - pw / 2) {
+      px = w - pw / 2;
       if (hazard == Hazard.ice) pvx = -pvx * 0.3;
     }
     if (pvx.abs() > 8) {
@@ -333,7 +341,7 @@ class GameSession {
     if (gaps.isNotEmpty && overGap(px)) {
       _burst(px, kFloor, const Color(0xFFFFFFFF), 20, 160);
       _hurt(force: true);
-      px = kW / 2;
+      px = w / 2;
       pvx = 0;
     }
   }
@@ -376,8 +384,8 @@ class GameSession {
           if (hazard == Hazard.wind) o.vx += windDir * 110 * dt;
           o.x += o.vx * dt;
           o.y += o.vy * dt;
-          if (o.x < Orb.r || o.x > kW - Orb.r) {
-            o.x = o.x.clamp(Orb.r, kW - Orb.r);
+          if (o.x < Orb.r || o.x > w - Orb.r) {
+            o.x = o.x.clamp(Orb.r, w - Orb.r);
             if (o.sticky) {
               _stick(o);
             } else {
@@ -414,8 +422,8 @@ class GameSession {
           o.vx *= pow(friction, dt).toDouble();
           if (hazard == Hazard.wind) o.vx += windDir * 60 * dt;
           o.x += o.vx * dt;
-          if (o.x < Orb.r || o.x > kW - Orb.r) {
-            o.x = o.x.clamp(Orb.r, kW - Orb.r);
+          if (o.x < Orb.r || o.x > w - Orb.r) {
+            o.x = o.x.clamp(Orb.r, w - Orb.r);
             o.vx = -o.vx * 0.5;
           }
           if (overGap(o.x)) {
@@ -499,8 +507,8 @@ class GameSession {
       if (s.x - s.r < 0) {
         s.x = s.r;
         s.vx = s.vx.abs();
-      } else if (s.x + s.r > kW) {
-        s.x = kW - s.r;
+      } else if (s.x + s.r > w) {
+        s.x = w - s.r;
         s.vx = -s.vx.abs();
       }
       if (s.y - s.r < kCeil) {
@@ -743,7 +751,7 @@ class GameSession {
           windT = 5 + rng.nextDouble() * 3;
         }
         if (windDir != 0 && rng.nextDouble() < dt * 30) {
-          particles.add(Particle(windDir > 0 ? 0 : kW, kCeil + rng.nextDouble() * (kFloor - kCeil),
+          particles.add(Particle(windDir > 0 ? 0 : w, kCeil + rng.nextDouble() * (kFloor - kCeil),
               windDir * 380.0, -100, 1.0, const Color(0x55FFFFFF), 1.5));
         }
       case Hazard.oxygen:
@@ -758,7 +766,7 @@ class GameSession {
         }
         tankT -= dt;
         if (tankT <= 0 && tanks.isEmpty) {
-          tanks.add(Tank(20 + rng.nextDouble() * (kW - 40)));
+          tanks.add(Tank(20 + rng.nextDouble() * (w - 40)));
           tankT = 9;
         }
         for (final t in tanks) {
@@ -774,7 +782,7 @@ class GameSession {
         });
         mineT -= dt;
         if (mineT <= 0) {
-          mines.add(Mine(20 + rng.nextDouble() * (kW - 40), kCeil));
+          mines.add(Mine(20 + rng.nextDouble() * (w - 40), kCeil));
           mineT = 5 + rng.nextDouble() * 3;
         }
         for (final m in List.of(mines)) {
@@ -787,7 +795,7 @@ class GameSession {
       case Hazard.ice:
         icicleT -= dt;
         if (icicleT <= 0) {
-          icicles.add(Icicle(16 + rng.nextDouble() * (kW - 32)));
+          icicles.add(Icicle(16 + rng.nextDouble() * (w - 32)));
           icicleT = 3 + rng.nextDouble() * 2;
         }
         for (final ic in List.of(icicles)) {

@@ -11,6 +11,7 @@ import '../game/engine.dart';
 import '../game/painter.dart';
 import '../services/leaderboard.dart';
 import '../services/storage.dart';
+import '../services/tilt.dart';
 import '../ui/widgets.dart';
 
 class GameScreen extends StatefulWidget {
@@ -27,6 +28,9 @@ class GameScreen extends StatefulWidget {
 
 class _GameScreenState extends State<GameScreen> with SingleTickerProviderStateMixin {
   late GameSession g;
+  bool _ready = false;
+  bool _landscape = false;
+  double _rawY = 0;
   late final Ticker _ticker;
   final _frame = ValueNotifier<int>(0);
   Duration _last = Duration.zero;
@@ -52,10 +56,12 @@ class _GameScreenState extends State<GameScreen> with SingleTickerProviderStateM
   @override
   void initState() {
     super.initState();
-    _newSession();
-    _ticker = createTicker(_tick)..start();
+    _ticker = createTicker(_tick);
     _accSub = accelerometerEventStream(samplingPeriod: SensorInterval.gameInterval).listen(
-      (e) => _rawTilt = e.x,
+      (e) {
+        _rawTilt = e.x;
+        _rawY = e.y;
+      },
       onError: (_) {},
       cancelOnError: true,
     );
@@ -68,8 +74,30 @@ class _GameScreenState extends State<GameScreen> with SingleTickerProviderStateM
     );
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _landscape = MediaQuery.orientationOf(context) == Orientation.landscape;
+    if (!_ready) {
+      _ready = true;
+      // While playing in "auto" mode, don't let a tilt rotate the screen.
+      if (Store.orientation == OrientationPref.auto) {
+        applyOrientation(_landscape ? OrientationPref.landscape : OrientationPref.portrait);
+      }
+      _newSession();
+      _ticker.start();
+    }
+  }
+
+  double get _worldWidth {
+    final size = MediaQuery.sizeOf(context);
+    if (size.height <= 0) return kW;
+    return (kH * size.width / size.height).clamp(kW, 1000.0);
+  }
+
   void _newSession() {
     g = GameSession(
+      w: _worldWidth,
       world: _world,
       level: _survival ? null : kAllLevels[widget.levelIndex!].$2,
       mode: _survival ? GameMode.survival : GameMode.campaign,
@@ -88,6 +116,7 @@ class _GameScreenState extends State<GameScreen> with SingleTickerProviderStateM
 
   @override
   void dispose() {
+    if (Store.orientation == OrientationPref.auto) applyOrientation();
     _ticker.dispose();
     _accSub?.cancel();
     _userAccSub?.cancel();
@@ -108,10 +137,7 @@ class _GameScreenState extends State<GameScreen> with SingleTickerProviderStateM
       }
       return v.clamp(-1, 1);
     }
-    var t = -(_rawTilt - Store.tiltOffset) * Store.sensitivity / 4.0;
-    if (Store.invertTilt) t = -t;
-    if (t.abs() < 0.06) t = 0;
-    return t.clamp(-1.0, 1.0);
+    return Tilt.input(_rawTilt, _rawY, landscape: _landscape);
   }
 
   void _tick(Duration now) {
@@ -255,7 +281,8 @@ class _GameScreenState extends State<GameScreen> with SingleTickerProviderStateM
   }
 
   Widget _panel(List<Widget> children) => Center(
-        child: Container(
+        child: SingleChildScrollView(
+         child: Container(
           margin: const EdgeInsets.all(24),
           padding: const EdgeInsets.all(22),
           constraints: const BoxConstraints(maxWidth: 380),
@@ -265,6 +292,7 @@ class _GameScreenState extends State<GameScreen> with SingleTickerProviderStateM
             border: Border.all(color: const Color(0xFF3FB6FF), width: 1.5),
           ),
           child: Column(mainAxisSize: MainAxisSize.min, children: children),
+         ),
         ),
       );
 

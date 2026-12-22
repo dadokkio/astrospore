@@ -1,6 +1,7 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../game/defs.dart';
+import 'tilt.dart';
 
 enum ControlMode { tilt, touch }
 
@@ -74,6 +75,13 @@ class Store {
 
   static double get tiltOffset => _p.getDouble('tiltOffset') ?? 0;
   static set tiltOffset(double v) => _p.setDouble('tiltOffset', v);
+
+  static double get tiltOffsetLand => _p.getDouble('tiltOffsetLand') ?? 0;
+  static set tiltOffsetLand(double v) => _p.setDouble('tiltOffsetLand', v);
+
+  static OrientationPref get orientation =>
+      OrientationPref.values[_p.getInt('orientation') ?? OrientationPref.landscape.index];
+  static set orientation(OrientationPref o) => _p.setInt('orientation', o.index);
 
   static bool get vibration => _p.getBool('vibration') ?? true;
   static set vibration(bool v) => _p.setBool('vibration', v);

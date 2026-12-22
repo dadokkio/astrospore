@@ -177,8 +177,8 @@ class GamePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final scale = min(size.width / kW, size.height / kH);
-    final ox = (size.width - kW * scale) / 2, oy = (size.height - kH * scale) / 2;
+    final scale = min(size.width / g.w, size.height / kH);
+    final ox = (size.width - g.w * scale) / 2, oy = (size.height - kH * scale) / 2;
     canvas.drawRect(Offset.zero & size, Paint()..color = g.world.sky.first);
     canvas.save();
     var sx = 0.0, sy = 0.0;
@@ -189,9 +189,9 @@ class GamePainter extends CustomPainter {
     }
     canvas.translate(ox + sx * scale, oy + sy * scale);
     canvas.scale(scale);
-    canvas.clipRect(const Rect.fromLTWH(0, 0, kW, kH));
+    canvas.clipRect(Rect.fromLTWH(0, 0, g.w, kH));
 
-    paintSky(canvas, g.world, time);
+    paintSky(canvas, g.world, time, size: Size(g.w, kH));
     _paintGround(canvas);
     _paintHazardsBack(canvas);
 
@@ -240,7 +240,7 @@ class GamePainter extends CustomPainter {
           center: true, bold: true);
     }
     if (g.flashFx > 0) {
-      canvas.drawRect(const Rect.fromLTWH(0, 0, kW, kH),
+      canvas.drawRect(Rect.fromLTWH(0, 0, g.w, kH),
           Paint()..color = Colors.white.withValues(alpha: g.flashFx.clamp(0, 1) * 0.8));
     }
     _paintHud(canvas);
@@ -249,7 +249,7 @@ class GamePainter extends CustomPainter {
 
   void _paintGround(Canvas c) {
     final ground = g.world.ground;
-    final rect = const Rect.fromLTWH(0, kFloor, kW, kH - kFloor);
+    final rect = Rect.fromLTWH(0, kFloor, g.w, kH - kFloor);
     c.drawRect(
         rect,
         Paint()
@@ -258,7 +258,7 @@ class GamePainter extends CustomPainter {
             end: Alignment.bottomCenter,
             colors: [Color.lerp(ground, Colors.white, 0.15)!, Color.lerp(ground, Colors.black, 0.55)!],
           ).createShader(rect));
-    c.drawLine(const Offset(0, kFloor), const Offset(kW, kFloor),
+    c.drawLine(const Offset(0, kFloor), Offset(g.w, kFloor),
         Paint()
           ..color = Color.lerp(ground, Colors.white, 0.4)!
           ..strokeWidth = 2);
@@ -274,8 +274,8 @@ class GamePainter extends CustomPainter {
       c.drawCircle(Offset(a + 8, kFloor + 30), 0.8, st);
     }
     // ceiling bar
-    c.drawRect(const Rect.fromLTWH(0, 0, kW, kCeil), Paint()..color = Colors.black.withValues(alpha: 0.45));
-    c.drawLine(const Offset(0, kCeil), const Offset(kW, kCeil),
+    c.drawRect(Rect.fromLTWH(0, 0, g.w, kCeil), Paint()..color = Colors.black.withValues(alpha: 0.45));
+    c.drawLine(const Offset(0, kCeil), Offset(g.w, kCeil),
         Paint()
           ..color = Colors.white.withValues(alpha: 0.15)
           ..strokeWidth = 1);
@@ -320,7 +320,7 @@ class GamePainter extends CustomPainter {
       case Hazard.fog:
         for (final cl in g.clouds) {
           final alpha = (0.5 + 0.5 * sin(cl.phase * 0.9)).clamp(0.0, 1.0) * 0.92;
-          final cx = cl.baseX + sin(cl.phase) * 90;
+          final cx = cl.baseX + sin(cl.phase) * g.w / 4;
           for (var i = 0; i < 4; i++) {
             final o = Offset(cx + cos(i * 1.7) * cl.radius * 0.45, cl.y + sin(i * 2.3) * cl.radius * 0.3);
             c.drawCircle(
@@ -332,8 +332,8 @@ class GamePainter extends CustomPainter {
           }
         }
       case Hazard.dark:
-        c.saveLayer(const Rect.fromLTWH(0, 0, kW, kH), Paint());
-        c.drawRect(const Rect.fromLTWH(0, 0, kW, kH), Paint()..color = Colors.black.withValues(alpha: 0.93));
+        c.saveLayer(Rect.fromLTWH(0, 0, g.w, kH), Paint());
+        c.drawRect(Rect.fromLTWH(0, 0, g.w, kH), Paint()..color = Colors.black.withValues(alpha: 0.93));
         void hole(Offset o, double r) {
           c.drawCircle(
               o,
@@ -467,11 +467,11 @@ class GamePainter extends CustomPainter {
       final o = Offset(14 + i * 13.0, 33);
       c.drawCircle(o, 4.5, Paint()..color = i < g.ammo ? const Color(0xFF80E8FF) : Colors.white12);
     }
-    _text(c, '${g.score}', const Offset(kW / 2, 10), 18, Colors.white, center: true, bold: true);
+    _text(c, '${g.score}', Offset(g.w / 2, 10), 18, Colors.white, center: true, bold: true);
     final label = g.mode == GameMode.survival ? 'Ondata ${g.wave}' : '${g.level!.id} ${g.level!.name}';
-    _text(c, label, const Offset(kW - 52, 8), 9, Colors.white70, center: true);
+    _text(c, label, Offset(g.w - 52, 8), 9, Colors.white70, center: true);
     // active effects
-    var ex = kW - 90.0;
+    var ex = g.w - 90.0;
     void effect(double t, PowerKind k) {
       if (t <= 0) return;
       final info = kPowers[k]!;
@@ -488,7 +488,7 @@ class GamePainter extends CustomPainter {
 
     if (g.hazard == Hazard.oxygen) {
       final w = 120.0;
-      final r = Rect.fromLTWH(kW / 2 - w / 2, 30, w, 6);
+      final r = Rect.fromLTWH(g.w / 2 - w / 2, 30, w, 6);
       c.drawRRect(RRect.fromRectAndRadius(r, const Radius.circular(3)), Paint()..color = Colors.white12);
       final low = g.o2 < 25;
       c.drawRRect(
@@ -500,7 +500,7 @@ class GamePainter extends CustomPainter {
       final show = g.windT < 1.5 ? g.windNext : g.windDir;
       final arrow = show == 0 ? '•' : (show > 0 ? '»»»' : '«««');
       final blink = g.windT < 1.5 && sin(time * 12) > 0;
-      _text(c, arrow, const Offset(kW / 2, 28), 12, blink ? Colors.yellowAccent : Colors.white70,
+      _text(c, arrow, Offset(g.w / 2, 28), 12, blink ? Colors.yellowAccent : Colors.white70,
           center: true, bold: true);
     }
   }

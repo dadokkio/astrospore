@@ -5,6 +5,7 @@ import 'package:sensors_plus/sensors_plus.dart';
 
 import '../game/defs.dart';
 import '../services/storage.dart';
+import '../services/tilt.dart';
 import '../ui/widgets.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -15,7 +16,7 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   StreamSubscription? _sub;
-  double _tilt = 0;
+  double _tilt = 0, _tiltY = 0;
   bool _hasSensor = false;
   late final TextEditingController _name = TextEditingController(text: Store.playerName);
 
@@ -25,6 +26,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _sub = accelerometerEventStream(samplingPeriod: SensorInterval.uiInterval).listen(
       (e) => setState(() {
         _tilt = e.x;
+        _tiltY = e.y;
         _hasSensor = true;
       }),
       onError: (_) {},
@@ -44,9 +46,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    var preview = -(_tilt - Store.tiltOffset) * Store.sensitivity / 4;
-    if (Store.invertTilt) preview = -preview;
-    preview = preview.clamp(-1.0, 1.0);
+    final landscape = MediaQuery.orientationOf(context) == Orientation.landscape;
+    final preview = Tilt.input(_tilt, _tiltY, landscape: landscape);
     return ScreenScaffold(
       title: 'Impostazioni',
       child: ListView(
@@ -71,6 +72,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
             onSelectionChanged: (s) => setState(() => Store.difficulty = s.first),
           ),
           Text('Scudi: ${kDifficultyHp[Store.difficulty]}', style: _hint),
+          const SizedBox(height: 18),
+          const Text('Orientamento schermo', style: _label),
+          const SizedBox(height: 6),
+          SegmentedButton<OrientationPref>(
+            segments: [
+              for (final o in OrientationPref.values)
+                ButtonSegment(value: o, label: Text(kOrientationName[o]!)),
+            ],
+            selected: {Store.orientation},
+            onSelectionChanged: (s) => setState(() {
+              Store.orientation = s.first;
+              applyOrientation(s.first);
+            }),
+          ),
           const SizedBox(height: 18),
           const Text('Controlli', style: _label),
           const SizedBox(height: 6),
@@ -117,7 +132,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             ),
             TextButton.icon(
-              onPressed: () => setState(() => Store.tiltOffset = _tilt),
+              onPressed: () => setState(() => Tilt.calibrate(_tilt, _tiltY, landscape: landscape)),
               icon: const Icon(Icons.center_focus_strong),
               label: const Text('Calibra: questa è la posizione "ferma"'),
             ),
