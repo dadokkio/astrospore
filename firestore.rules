@@ -1,0 +1,21 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    // boards/{campaign|survival}/scores/{uid}
+    match /boards/{board}/scores/{uid} {
+      allow read: if board in ['campaign', 'survival'];
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && board in ['campaign', 'survival']
+        && request.resource.data.keys().hasOnly(['name', 'score', 'detail', 'at'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 16
+        && request.resource.data.score is int
+        && request.resource.data.score >= 0
+        && request.resource.data.score < 10000000
+        && request.resource.data.detail is string
+        && request.resource.data.detail.size() <= 60
+        && (resource == null || request.resource.data.score > resource.data.score);
+    }
+  }
+}
