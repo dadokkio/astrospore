@@ -1,0 +1,40 @@
+{
+  "project_info": {
+    "project_number": "707252272147",
+    "firebase_url": "https://astrospore-5e077-default-rtdb.europe-west1.firebasedatabase.app",
+    "project_id": "astrospore-5e077",
+    "storage_bucket": "astrospore-5e077.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:707252272147:android:ced0cdfae928b41b3513e6",
+        "android_client_info": {
+          "package_name": "dev.astrospore.astrospore"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "707252272147-utrtpl7km337k3948p25h3868ab6reja.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCASVgjuIjiXUp47OF8cALLCK9VWffyDkQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "707252272147-utrtpl7km337k3948p25h3868ab6reja.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
