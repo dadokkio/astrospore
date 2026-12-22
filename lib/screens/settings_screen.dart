@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 
 import '../game/defs.dart';
+import '../services/audio.dart';
 import '../services/storage.dart';
 import '../services/tilt.dart';
 import '../ui/widgets.dart';
@@ -137,6 +138,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
               label: const Text('Calibra: questa è la posizione "ferma"'),
             ),
           ],
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Musica', style: _label),
+            value: Store.music,
+            onChanged: (v) {
+              setState(() => Store.music = v);
+              Music.instance.refresh();
+            },
+          ),
+          if (Store.music)
+            Slider(
+              value: Store.musicVolume,
+              min: 0.1,
+              max: 1,
+              label: 'Volume',
+              onChanged: (v) => setState(() => Store.musicVolume = v),
+              onChangeEnd: (_) => Music.instance.refresh(),
+            ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             title: const Text('Vibrazione', style: _label),

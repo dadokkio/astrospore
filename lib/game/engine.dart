@@ -132,6 +132,11 @@ class GameSession {
 
   // player
   double px = 0, pvx = 0;
+
+  /// Current tilt (-1..1, after inversion): sets how far the next orb flies.
+  double aim = 0;
+  static const double launchVy = -720;
+  double get launchVx => aim * w * 0.42;
   int facing = 1;
   double walkPhase = 0;
   static const double pw = 26, ph = 42;
@@ -317,6 +322,7 @@ class GameSession {
   void _updatePlayer(double dt, double input) {
     var target = input.clamp(-1.0, 1.0) * 230 * (0.6 + 0.4 * w / kW);
     if (invertT > 0) target = -target;
+    aim = frozen ? 0 : target / (230 * (0.6 + 0.4 * w / kW));
     if (frozen) {
       target = 0;
       pvx = 0;
@@ -355,7 +361,7 @@ class GameSession {
     }
     ammo--;
     shots++;
-    orbs.add(Orb(px, kFloor - ph - 4, pvx * 0.25, -720, stickyT > 0));
+    orbs.add(Orb(px, kFloor - ph - 4, launchVx, launchVy, stickyT > 0));
   }
 
   void _quakePulse() {

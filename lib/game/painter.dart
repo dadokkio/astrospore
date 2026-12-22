@@ -363,7 +363,23 @@ class GamePainter extends CustomPainter {
     }
   }
 
+  /// Dotted preview of the first part of the next throw: longer arc with more tilt.
+  void _paintAim(Canvas c) {
+    if (g.status != GameStatus.playing || g.ammo <= 0) return;
+    final paint = Paint()..color = const Color(0xFFFFFFFF);
+    final x0 = g.px, y0 = kFloor - GameSession.ph - 4;
+    final vx = g.launchVx, vy = GameSession.launchVy;
+    for (var i = 1; i <= 7; i++) {
+      final t = i * 0.07;
+      final x = x0 + vx * t, y = y0 + vy * t + 0.5 * kGravity * t * t;
+      if (x < 0 || x > g.w || y < kCeil) break;
+      paint.color = Color.fromRGBO(140, 230, 255, 0.75 * (1 - i / 9));
+      c.drawCircle(Offset(x, y), 3.0 - i * 0.2, paint);
+    }
+  }
+
   void _paintPlayer(Canvas c) {
+    _paintAim(c);
     if (g.invulnT > 0 && sin(time * 30) > 0.3) return;
     var suit = const Color(0xFFEDEFF5);
     var visor = const Color(0xFF3FB6FF);

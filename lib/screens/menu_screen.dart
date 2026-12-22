@@ -5,6 +5,7 @@ import 'package:flutter/scheduler.dart';
 
 import '../game/defs.dart';
 import '../game/painter.dart';
+import '../services/audio.dart';
 import '../ui/widgets.dart';
 import 'help_screen.dart';
 import 'leaderboard_screen.dart';
@@ -84,6 +85,7 @@ class _TitleArtState extends State<_TitleArt> with SingleTickerProviderStateMixi
   @override
   void initState() {
     super.initState();
+    Music.instance.play(Track.menu);
     _t = createTicker((d) => _time.value = d.inMicroseconds / 1e6)..start();
   }
 

@@ -9,6 +9,7 @@ import 'package:sensors_plus/sensors_plus.dart';
 import '../game/defs.dart';
 import '../game/engine.dart';
 import '../game/painter.dart';
+import '../services/audio.dart';
 import '../services/leaderboard.dart';
 import '../services/storage.dart';
 import '../services/tilt.dart';
@@ -56,6 +57,7 @@ class _GameScreenState extends State<GameScreen> with SingleTickerProviderStateM
   @override
   void initState() {
     super.initState();
+    Music.instance.enterGame();
     _ticker = createTicker(_tick);
     _accSub = accelerometerEventStream(samplingPeriod: SensorInterval.gameInterval).listen(
       (e) {
@@ -122,6 +124,7 @@ class _GameScreenState extends State<GameScreen> with SingleTickerProviderStateM
     _userAccSub?.cancel();
     _focus.dispose();
     _frame.dispose();
+    Music.instance.leaveGame();
     super.dispose();
   }
 

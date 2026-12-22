@@ -53,4 +53,27 @@ void main() {
       expect(g.hp, greaterThanOrEqualTo(0));
     }
   });
+
+  test('throw arc gets longer with more tilt', () {
+    double landingDx(double tilt) {
+      final g = _session(0);
+      g.spores.clear();
+      g.update(0.016, input: tilt, fire: true);
+      final o = g.orbs.single;
+      final x0 = o.x;
+      var t = 0.0;
+      while (o.state == OrbState.flying && t < 5) {
+        g.spores.clear();
+        g.update(0.005, input: tilt);
+        t += 0.005;
+      }
+      return o.x - x0;
+    }
+
+    final none = landingDx(0), half = landingDx(0.5), full = landingDx(1);
+    expect(none.abs(), lessThan(1));
+    expect(half, greaterThan(40));
+    expect(full, greaterThan(half * 1.5));
+    expect(landingDx(-1), lessThan(-half * 1.5));
+  });
 }

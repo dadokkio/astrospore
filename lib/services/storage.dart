@@ -86,6 +86,12 @@ class Store {
   static bool get vibration => _p.getBool('vibration') ?? true;
   static set vibration(bool v) => _p.setBool('vibration', v);
 
+  static bool get music => _p.getBool('music') ?? true;
+  static set music(bool v) => _p.setBool('music', v);
+
+  static double get musicVolume => _p.getDouble('musicVolume') ?? 0.6;
+  static set musicVolume(double v) => _p.setDouble('musicVolume', v);
+
   static String get playerName => _p.getString('name') ?? 'Astronauta';
   static set playerName(String v) => _p.setString('name', v);
 
