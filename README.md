@@ -1,76 +1,171 @@
 # Astrospore
 
-Gioco arcade per Android in cui ti muovi **inclinando il telefono** e tocchi lo
-schermo per sparare plasma verso l'alto. Le spore aliene grandi si dividono in
-spore più piccole; i colpi sono limitati (max 5) e vanno recuperati da terra.
+[![Build](https://github.com/dadokkio/astrospore/actions/workflows/build.yml/badge.svg)](https://github.com/dadokkio/astrospore/actions/workflows/build.yml)
 
-- **Campagna**: 9 pianeti × 4 livelli, ognuno con un pericolo diverso (suolo
-  incandescente, vento, nebbia, ossigeno e mine, fenditure nel vuoto, ghiaccio e
-  stalattiti, buio con spettri e fari, mutanti radioattivi).
-- **Sopravvivenza**: ondate infinite su un pianeta a scelta.
-- **Cristalli** (power-up e malus): Furia solare, Cella extra, Gravità inversa,
-  Buco nero, Supernova, Statua di stasi, Plasma adesivo, Sisma (si scuote il telefono).
-- **Medaglie**: Destrezza (3+ spore con un colpo), Coraggio, Precisione.
-- **Classifica online** opzionale con Firebase.
+Gioco arcade per Android in cui l'astronauta si muove **inclinando il telefono**.
+Toccando lo schermo spari plasma verso l'alto, e più inclini il telefono più la
+parabola del colpo si allunga. Le spore aliene grandi si dividono in spore più
+piccole. I colpi sono limitati (al massimo 5) e vanno recuperati da terra.
 
-Fatto in Flutter, senza asset esterni: tutta la grafica è disegnata a codice in
-`lib/game/painter.dart`.
+*A tilt-controlled space arcade game for Android, made with Flutter. You move by
+tilting the phone and tap to throw plasma orbs at alien spores, which split when
+hit. The game is in Italian.*
 
-## Sviluppo
+## Contenuto
+
+- **Campagna**: 9 pianeti da 4 livelli ciascuno, e ogni pianeta ha il suo
+  pericolo: suolo incandescente, vento, nebbia, ossigeno e mine, fenditure nel
+  vuoto, ghiaccio e stalattiti, buio con spettri e fari, mutanti radioattivi.
+- **Sopravvivenza**: ondate senza fine su un pianeta a scelta.
+- **Cristalli**, tra power-up e malus: Furia solare, Cella extra, Gravità
+  inversa, Buco nero, Supernova, Statua di stasi, Plasma adesivo e Sisma (per
+  attivarlo si scuote il telefono).
+- **Medaglie**: Destrezza (3 o più spore con un solo colpo), Coraggio, Precisione.
+- **Classifica online**, opzionale, con Firebase.
+- Si gioca in orizzontale o in verticale. Ci sono la calibrazione
+  dell'inclinazione, i controlli touch in alternativa, tre livelli di difficoltà
+  e la musica.
+
+Il gioco non usa grafica esterna: tutto è disegnato a codice in
+`lib/game/painter.dart`. Anche la musica è sintetizzata da uno script,
+[`tool/make_music.py`](tool/make_music.py), e lo stesso vale per l'icona, fatta
+da [`tool/make_icon.py`](tool/make_icon.py).
+
+## Installare sul telefono
+
+1. Apri la pagina [**Releases**](https://github.com/dadokkio/astrospore/releases/latest)
+   dal telefono e scarica `app-release.apk`.
+2. Aprilo. Android chiede di permettere al browser (o al file manager) di
+   **installare app sconosciute**: consentilo per quell'app.
+3. Installa. Le versioni successive si installano sopra la precedente e i
+   progressi restano.
+
+Serve Android 7.0 (API 24) o superiore. Al primo avvio vai in **Impostazioni** e
+premi **Calibra** tenendo il telefono nella posizione in cui giochi. Se il
+movimento va al contrario, attiva **Inverti inclinazione**.
+
+## Compilare dai sorgenti
+
+Requisiti:
+
+- [Flutter](https://docs.flutter.dev/get-started/install) stable. La CI usa la
+  versione 3.27.1, ma funzionano anche le più recenti.
+- Android SDK e JDK 17, se vuoi generare l'APK. Il modo più semplice è
+  installare Android Studio.
 
 ```bash
+git clone https://github.com/dadokkio/astrospore.git
+cd astrospore
 flutter pub get
 flutter test
-flutter run            # su telefono collegato via USB
-flutter run -d chrome  # su PC: frecce/A-D per muoversi, spazio per sparare, S per scuotere
 ```
 
-Struttura:
+Per provarlo:
 
-| File | Contenuto |
-| --- | --- |
-| `lib/game/defs.dart` | costanti, pianeti, livelli (timeline di comparsa), cristalli |
-| `lib/game/engine.dart` | simulazione: fisica, collisioni, pericoli, punteggio |
-| `lib/game/painter.dart` | grafica vettoriale e HUD |
-| `lib/screens/` | menu, campagna, sopravvivenza, partita, medaglie, classifica, impostazioni |
-| `lib/services/` | salvataggi locali e classifica Firebase |
+```bash
+flutter run            # sul telefono collegato via USB, con il debug USB attivo
+flutter run -d chrome  # sul PC
+```
 
-Per aggiungere un livello basta una riga in `defs.dart`:
-`LevelDef('1-5', 'Nome', [_s(0, 2, .5), _s(6, 1, .2)])` = al secondo 0 una spora
-di taglia 2 al centro, al secondo 6 una di taglia 1 a sinistra.
+Nel browser si gioca con la tastiera: frecce o A/D per muoversi, spazio o
+freccia su per sparare, S per scuotere.
 
-## Build automatica (GitHub Actions)
+Per creare l'APK:
 
-`.github/workflows/build.yml` a ogni push su `main` e a ogni PR:
+```bash
+flutter build apk --release
+# → build/app/outputs/flutter-apk/app-release.apk
+adb install -r build/app/outputs/flutter-apk/app-release.apk
+```
 
-1. `flutter analyze` + `flutter test`
-2. APK e AAB di release (scaricabili dagli *Artifacts* della run)
-3. build web
+Senza `android/key.properties` la build di release viene firmata con la chiave
+di debug. Va bene per provarla, ma un APK firmato con un'altra chiave non può
+aggiornare quello delle Release: prima va disinstallato.
 
-Creando un tag `v*` (es. `git tag v1.0.0 && git push --tags`) l'APK viene
-allegato a una **Release** di GitHub, comodo da scaricare direttamente dal telefono.
-
-### Secret opzionali
-
-| Secret | A cosa serve |
-| --- | --- |
-| `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` | firma stabile: senza, ogni build usa una chiave debug diversa e per aggiornare bisogna disinstallare |
-| `FIREBASE_OPTIONS_DART` | base64 di `lib/firebase_options.dart` generato da FlutterFire, per attivare la classifica online |
-
-Creare il keystore:
+### Firmare con la propria chiave
 
 ```bash
 keytool -genkey -v -keystore release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias astrospore
-base64 -w0 release.jks   # → ANDROID_KEYSTORE_BASE64
 ```
 
-## Classifica online (Firebase)
+Metti il keystore in `android/app/release.jks` e crea il file
+`android/key.properties`:
 
-1. Crea un progetto su <https://console.firebase.google.com>, abilita
-   **Authentication → Anonimo** e **Firestore**.
-2. `dart pub global activate flutterfire_cli && flutterfire configure`
-   (rigenera `lib/firebase_options.dart`).
-3. Pubblica le regole: `firebase deploy --only firestore:rules` (file `firestore.rules`).
-4. Per la CI: `base64 -w0 lib/firebase_options.dart` → secret `FIREBASE_OPTIONS_DART`.
+```properties
+storeFile=release.jks
+storePassword=...
+keyAlias=astrospore
+keyPassword=...
+```
 
-Senza configurazione il gioco funziona offline e la schermata Classifica lo segnala.
+Questi due file sono in `.gitignore` e non vanno mai committati. Conserva una
+copia del keystore in un posto sicuro: se lo perdi, non potrai più pubblicare
+aggiornamenti installabili sopra le versioni precedenti.
+
+### Firebase (classifica online)
+
+`lib/firebase_options.dart` e `android/app/google-services.json` puntano al
+progetto Firebase di questo repository. Le chiavi che contengono sono
+identificativi pubblici dell'app, non password: chiunque estrae un APK può
+leggerle. La protezione dei dati sta nelle regole di Firestore in
+[`firestore.rules`](firestore.rules).
+
+Se fai un fork, collega il **tuo** progetto, altrimenti i punteggi finiscono
+nella classifica di questo:
+
+1. Crea un progetto su <https://console.firebase.google.com> e abilita
+   **Authentication → Anonimo** e **Firestore Database**.
+2. Rigenera la configurazione:
+
+   ```bash
+   npm install -g firebase-tools && firebase login
+   dart pub global activate flutterfire_cli
+   flutterfire configure --project <id-progetto> --platforms android,web
+   ```
+
+3. Pubblica le regole: `firebase deploy --only firestore:rules --project <id-progetto>`.
+
+Se Firebase non è raggiungibile il gioco funziona offline, e la schermata
+Classifica lo segnala.
+
+## Build automatica (GitHub Actions)
+
+Il workflow `.github/workflows/build.yml` parte a ogni push su `main` e a ogni
+pull request:
+
+1. `flutter analyze` e `flutter test`;
+2. APK e AAB di release, scaricabili dagli *Artifacts* della run;
+3. build web.
+
+Quando pubblichi un tag `v*` (per esempio `git tag v1.0.0 && git push origin v1.0.0`),
+l'APK e l'AAB vengono allegati a una **Release**.
+
+Per firmare con una chiave stabile, imposta questi *repository secret* in
+**Settings → Secrets and variables → Actions**:
+
+| Secret | Valore |
+| --- | --- |
+| `ANDROID_KEYSTORE_BASE64` | `base64 -w0 release.jks` |
+| `ANDROID_KEYSTORE_PASSWORD` | password del keystore |
+| `ANDROID_KEY_ALIAS` | alias della chiave (per esempio `astrospore`) |
+| `ANDROID_KEY_PASSWORD` | password della chiave |
+| `FIREBASE_OPTIONS_DART` | opzionale: `base64 -w0 lib/firebase_options.dart`, per sostituire la configurazione Firebase committata |
+
+Senza questi secret la CI firma con una chiave di debug. Le pull request che
+arrivano da un fork non ricevono mai i secret.
+
+## Struttura
+
+| Percorso | Contenuto |
+| --- | --- |
+| `lib/game/defs.dart` | costanti, pianeti, livelli (sequenza di comparsa delle spore), cristalli |
+| `lib/game/engine.dart` | simulazione: fisica, collisioni, pericoli, punteggio |
+| `lib/game/painter.dart` | grafica vettoriale e HUD |
+| `lib/screens/` | menu, campagna, sopravvivenza, partita, medaglie, classifica, impostazioni |
+| `lib/services/` | salvataggi, inclinazione, musica, classifica Firebase |
+| `tool/` | script per rigenerare icona (`make_icon.py`, Pillow) e musica (`make_music.py`, numpy e ffmpeg) |
+| `test/` | test del motore di gioco |
+
+Per aggiungere un livello basta una riga in `defs.dart`:
+`LevelDef('1-5', 'Nome', [_s(0, 2, .5), _s(6, 1, .2)])` fa comparire al secondo
+0 una spora di taglia 2 al centro e al secondo 6 una spora di taglia 1 a sinistra.
