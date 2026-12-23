@@ -11,6 +11,16 @@ piccole. I colpi sono limitati (al massimo 5) e vanno recuperati da terra.
 tilting the phone and tap to throw plasma orbs at alien spores, which split when
 hit. The game is in Italian.*
 
+<p align="center"><img src="docs/gameplay.gif" alt="Una partita sul pianeta Tempestia" width="640"></p>
+
+| Menu | Campagna |
+| --- | --- |
+| <img src="docs/menu.jpg" alt="Menu principale in orizzontale" width="420"> | <img src="docs/campaign.jpg" alt="Selezione dei livelli della campagna" width="420"> |
+
+| Menu in verticale | Partita in verticale |
+| --- | --- |
+| <img src="docs/menu-portrait.jpg" alt="Menu principale in verticale" width="220"> | <img src="docs/gameplay-portrait.jpg" alt="Una partita su Magmara in verticale" width="220"> |
+
 ## Contenuto
 
 - **Campagna**: 9 pianeti da 4 livelli ciascuno, e ogni pianeta ha il suo
@@ -164,6 +174,8 @@ arrivano da un fork non ricevono mai i secret.
 | `lib/screens/` | menu, campagna, sopravvivenza, partita, medaglie, classifica, impostazioni |
 | `lib/services/` | salvataggi, inclinazione, musica, classifica Firebase |
 | `tool/` | script per rigenerare icona (`make_icon.py`, Pillow) e musica (`make_music.py`, numpy e ffmpeg) |
+| `tool/render_gif_test.dart`, `tool/make_gif.sh` | GIF di gioco del README: un giocatore automatico gioca un livello e i fotogrammi vengono uniti con ffmpeg (`flutter test tool/render_gif_test.dart --dart-define=LEVEL=3-3 && tool/make_gif.sh`) |
+| `docs/` | GIF e screenshot del README |
 | `test/` | test del motore di gioco |
 
 Per aggiungere un livello basta una riga in `defs.dart`:

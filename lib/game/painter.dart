@@ -170,6 +170,9 @@ void paintCrystal(Canvas c, double x, double y, Color color, double t, {double a
       Paint()..color = Colors.white.withValues(alpha: 0.45 * alpha));
 }
 
+/// Font for canvas text; null uses the platform default (set by tool scripts).
+String? painterFontFamily;
+
 class GamePainter extends CustomPainter {
   final GameSession g;
   final double time;
@@ -527,6 +530,7 @@ class GamePainter extends CustomPainter {
       text: TextSpan(
         text: s,
         style: TextStyle(
+          fontFamily: painterFontFamily,
           color: color,
           fontSize: size,
           fontWeight: bold ? FontWeight.w800 : FontWeight.w500,

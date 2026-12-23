@@ -1,21 +1,65 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{db}/documents {
-    // boards/{campaign|survival}/scores/{uid}
-    match /boards/{board}/scores/{uid} {
-      allow read: if board in ['campaign', 'survival'];
+
+    function validBoard(board) {
+      return board in ['campaign', 'survival'];
+    }
+
+    // boards/{board}/sessions/{uid}: written by the client when a game starts.
+    // The time is set by the server, so it cannot be backdated.
+    match /boards/{board}/sessions/{uid} {
       allow create, update: if request.auth != null
         && request.auth.uid == uid
-        && board in ['campaign', 'survival']
+        && validBoard(board)
+        && request.resource.data.keys().hasOnly(['start'])
+        && request.resource.data.start == request.time;
+    }
+
+    // boards/{board}/scores/{uid}: best score per player.
+    match /boards/{board}/scores/{uid} {
+      function session() {
+        return get(/databases/$(db)/documents/boards/$(board)/sessions/$(uid)).data;
+      }
+      // Seconds since the game started: no game, no score.
+      function playedSecs() {
+        return request.time.toMillis() / 1000 - session().start.toMillis() / 1000;
+      }
+      function prevScore() {
+        return resource == null ? 0 : resource.data.score;
+      }
+      // Generous ceilings: a real game gains far less than 200 points a second
+      // plus 3000 of end-of-level bonuses.
+      function plausibleGain() {
+        return request.resource.data.score - prevScore() <= 3000 + playedSecs() * 200;
+      }
+      function underCap() {
+        return request.resource.data.score <= (board == 'campaign' ? 450000 : 200000);
+      }
+      // One improvement per game, and not too often.
+      function notTooSoon() {
+        return resource == null
+          || request.time > resource.data.at + duration.value(15, 's');
+      }
+
+      allow read: if validBoard(board);
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && validBoard(board)
         && request.resource.data.keys().hasOnly(['name', 'score', 'detail', 'at'])
         && request.resource.data.name is string
         && request.resource.data.name.size() <= 16
         && request.resource.data.score is int
-        && request.resource.data.score >= 0
-        && request.resource.data.score < 10000000
+        && request.resource.data.score > prevScore()
         && request.resource.data.detail is string
         && request.resource.data.detail.size() <= 60
-        && (resource == null || request.resource.data.score > resource.data.score);
+        && request.resource.data.at == request.time
+        && exists(/databases/$(db)/documents/boards/$(board)/sessions/$(uid))
+        && playedSecs() >= 10
+        && session().start > (resource == null ? timestamp.value(0) : resource.data.at)
+        && plausibleGain()
+        && underCap()
+        && notTooSoon();
     }
   }
 }

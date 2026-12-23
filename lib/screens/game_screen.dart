@@ -105,6 +105,7 @@ class _GameScreenState extends State<GameScreen> with SingleTickerProviderStateM
       mode: _survival ? GameMode.survival : GameMode.campaign,
       difficulty: Store.difficulty,
     );
+    Leaderboard.startSession(_survival ? 'survival' : 'campaign');
     g.onHurt = () {
       if (Store.vibration) HapticFeedback.heavyImpact();
     };
@@ -172,7 +173,7 @@ class _GameScreenState extends State<GameScreen> with SingleTickerProviderStateM
       Leaderboard.submit('survival', Store.playerName, r.total, '${_world.name} · ondata ${g.wave}');
     } else if (g.status == GameStatus.won) {
       rec = await Store.saveLevel(g.level!.id, r.stars, r.total);
-      Leaderboard.submit('campaign', Store.playerName, Store.campaignTotal, '${Store.totalStars} ★');
+      Leaderboard.submit('campaign', Store.playerName, Store.campaignTotal, '${Store.totalStars} stelle');
     }
     if (mounted) {
       setState(() {

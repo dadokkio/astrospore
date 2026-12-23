@@ -20,7 +20,7 @@ class _LevelsScreenState extends State<LevelsScreen> {
   @override
   Widget build(BuildContext context) {
     return ScreenScaffold(
-      title: 'Campagna  ·  ${Store.totalStars}/${kAllLevels.length * 3} ★',
+      title: 'Campagna  ·  ${Store.totalStars}/${kAllLevels.length * 3} stelle',
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
         children: [
