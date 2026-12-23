@@ -169,3 +169,8 @@ arrivano da un fork non ricevono mai i secret.
 Per aggiungere un livello basta una riga in `defs.dart`:
 `LevelDef('1-5', 'Nome', [_s(0, 2, .5), _s(6, 1, .2)])` fa comparire al secondo
 0 una spora di taglia 2 al centro e al secondo 6 una spora di taglia 1 a sinistra.
+
+## Licenza
+
+[MIT](LICENSE): codice, grafica generata, icona e musica si possono usare,
+modificare e ridistribuire liberamente, mantenendo l'avviso di copyright.
